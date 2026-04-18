@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transform Ventures — Capital for the Next Cycle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<style>
+:root{
+  --bg:#060607;
+  --bg-2:#0b0b0d;
+  --ink:#f4f2ec;
+  --ink-dim:#8c8a82;
+  --ink-mute:#4a4944;
+  --line:rgba(244,242,236,.08);
+  --line-2:rgba(244,242,236,.14);
+  --acid:#c8ff00;
+  --acid-2:#9bff3a;
+  --ember:#ff5b1f;
+  --iris:#5b6cff;
+  --font-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  --font-display:'Space Grotesk','Helvetica Neue',sans-serif;
+  --font-serif:'Instrument Serif',Georgia,serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--font-display);-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+::selection{background:var(--acid);color:#000}
+
+/* ——————————————— CURSOR ——————————————— */
+.cursor{position:fixed;width:14px;height:14px;border:1px solid var(--acid);border-radius:50%;pointer-events:none;z-index:9999;mix-blend-mode:difference;transition:width .25s cubic-bezier(.2,.9,.25,1),height .25s cubic-bezier(.2,.9,.25,1),border-color .2s;transform:translate(-50%,-50%);will-change:transform}
+.cursor.big{width:56px;height:56px;background:var(--acid);border-color:var(--acid)}
+.cursor-dot{position:fixed;width:4px;height:4px;background:var(--acid);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);will-change:transform}
+@media(hover:none){.cursor,.cursor-dot{display:none}}
+
+/* ——————————————— LAYOUT ——————————————— */
+.shell{position:relative;z-index:2}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/></svg>")}
+
+/* TICKER */
+.ticker{position:fixed;top:0;left:0;right:0;height:36px;background:#000;border-bottom:1px solid var(--line);z-index:50;display:flex;align-items:center;overflow:hidden;font-family:var(--font-mono);font-size:11px;letter-spacing:.04em}
+.ticker-track{display:flex;gap:48px;padding-left:24px;white-space:nowrap;animation:tick 90s linear infinite;will-change:transform}
+.ticker-item{display:inline-flex;gap:10px;align-items:center;color:var(--ink-dim)}
+.ticker-item b{color:var(--ink);font-weight:500}
+.ticker-item .up{color:var(--acid)}
+.ticker-item .dn{color:var(--ember)}
+.ticker-tag{display:inline-block;padding:2px 8px;background:var(--acid);color:#000;font-weight:600;margin-right:16px}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* NAV */
+.nav{position:fixed;top:36px;left:0;right:0;z-index:40;padding:18px 28px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid transparent;transition:background .4s,border-color .4s,backdrop-filter .4s}
+.nav.scrolled{background:rgba(6,6,7,.8);backdrop-filter:blur(14px);border-bottom-color:var(--line)}
+.nav-logo{display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.nav-logo .bug{width:22px;height:22px;border:1.5px solid var(--ink);border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center}
+.nav-logo .bug::after{content:"";position:absolute;width:6px;height:6px;background:var(--acid);border-radius:50%}
+.nav-menu{display:flex;gap:4px;list-style:none;align-items:center}
+.nav-menu a{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:10px 14px;color:var(--ink-dim);transition:color .25s;position:relative}
+.nav-menu a:hover{color:var(--ink)}
+.nav-menu a::before{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:1px;background:var(--acid);transform:scaleX(0);transform-origin:left;transition:transform .3s cubic-bezier(.2,.9,.25,1)}
+.nav-menu a:hover::before{transform:scaleX(1)}
+.nav-cta{padding:10px 16px!important;border:1px solid var(--ink);color:var(--ink)!important;background:transparent;transition:background .25s,color .25s}
+.nav-cta:hover{background:var(--acid);color:#000!important;border-color:var(--acid)}
+.nav-cta::before{display:none}
+
+/* DROPDOWN */
+.has-dd{position:relative}
+.dd-trigger .chev{display:inline-block;font-size:10px;transition:transform .3s;margin-left:2px}
+.has-dd:hover .dd-trigger .chev{transform:rotate(180deg)}
+.dd-panel{position:absolute;top:calc(100% + 6px);left:0;min-width:300px;background:#0a0a0c;border:1px solid var(--line-2);padding:8px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .25s,transform .25s,visibility .25s;box-shadow:0 20px 60px rgba(0,0,0,.5);z-index:60}
+.dd-panel-wide{min-width:340px}
+.has-dd:hover .dd-panel{opacity:1;visibility:visible;transform:translateY(0)}
+.dd-item{display:flex!important;align-items:center;gap:14px;padding:12px 14px!important;text-transform:none!important;letter-spacing:0!important;font-family:var(--font-display)!important;font-size:13px!important;color:var(--ink-dim)!important;transition:background .2s,color .2s;border-left:2px solid transparent}
+.dd-item::before{display:none!important}
+.dd-item:hover{background:rgba(200,255,0,.05);color:var(--ink)!important;border-left-color:var(--acid)}
+.dd-ic{width:32px;height:32px;min-width:32px;display:flex;align-items:center;justify-content:center;background:rgba(200,255,0,.06);border:1px solid var(--line-2);color:var(--acid);font-size:14px;font-family:var(--font-mono)}
+.dd-txt{display:flex;flex-direction:column;gap:2px;line-height:1.3}
+.dd-txt b{color:var(--ink);font-weight:500;font-size:13px}
+.dd-txt em{font-style:normal;color:var(--ink-mute);font-size:11px;font-family:var(--font-mono);letter-spacing:.02em}
+
+/* ——————————————— HERO ——————————————— */
+.hero{position:relative;min-height:100vh;padding:140px 28px 60px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center;max-width:1440px;margin:0 auto;min-height:calc(100vh - 200px)}
+.hero-meta{display:flex;gap:18px;align-items:center;font-family:var(--font-mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:36px}
+.hero-meta .live{display:inline-flex;gap:8px;align-items:center;color:var(--acid)}
+.hero-meta .live .d{width:6px;height:6px;background:var(--acid);border-radius:50%;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(200,255,0,.7)}50%{opacity:.5;box-shadow:0 0 0 8px rgba(200,255,0,0)}}
+
+.hero h1{font-family:var(--font-display);font-size:clamp(2.6rem,7.2vw,7rem);font-weight:400;line-height:.92;letter-spacing:-.03em;margin-bottom:28px}
+.hero h1 .ser{font-family:var(--font-serif);font-style:italic;font-weight:400}
+.hero h1 .ac{color:var(--acid)}
+.hero h1 .shuffle{display:inline-block;min-width:0}
+
+.hero-sub{font-size:17px;line-height:1.55;color:var(--ink-dim);max-width:520px;margin-bottom:40px}
+.hero-sub b{color:var(--ink);font-weight:500}
+
+.hero-cta{display:flex;gap:14px;margin-bottom:56px;flex-wrap:wrap}
+.btn{font-family:var(--font-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:16px 24px;border:1px solid var(--line-2);color:var(--ink);background:transparent;cursor:pointer;position:relative;overflow:hidden;transition:color .3s;display:inline-flex;gap:12px;align-items:center}
+.btn .arrow{display:inline-block;transition:transform .3s}
+.btn:hover .arrow{transform:translateX(4px)}
+.btn::before{content:"";position:absolute;inset:0;background:var(--acid);transform:translateY(101%);transition:transform .4s cubic-bezier(.2,.9,.25,1);z-index:-1}
+.btn:hover::before{transform:translateY(0)}
+.btn:hover{color:#000;border-color:var(--acid)}
+.btn.primary{background:var(--acid);color:#000;border-color:var(--acid)}
+.btn.primary::before{background:var(--ink);transform:translateY(101%)}
+.btn.primary:hover::before{transform:translateY(0)}
+.btn.primary:hover{color:var(--acid)}
+
+/* HERO STATS / INDEX */
+.hero-index{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);max-width:720px}
+.hero-index .ix{padding:18px 0;padding-right:16px;border-right:1px solid var(--line)}
+.hero-index .ix:last-child{border-right:0}
+.hero-index .ix .n{font-family:var(--font-display);font-size:28px;font-weight:400;letter-spacing:-.02em;line-height:1}
+.hero-index .ix .n small{font-size:14px;color:var(--ink-dim);margin-left:2px}
+.hero-index .ix .l{font-family:var(--font-mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-mute);margin-top:6px}
+
+/* 3D STAGE */
+.stage{position:relative;aspect-ratio:1/1;max-width:620px;margin-left:auto;width:100%}
+.stage canvas{width:100%!important;height:100%!important;display:block;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.stage-fx{position:absolute;inset:0;pointer-events:none}
+.stage-hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-mute);pointer-events:none}
+.stage-hud .tag{padding:4px 10px;border:1px solid var(--line-2);backdrop-filter:blur(8px)}
+.stage-hud .tag b{color:var(--acid);font-weight:500}
+.stage-corners{position:absolute;inset:0;pointer-events:none}
+.stage-corners i{position:absolute;width:16px;height:16px;border:1px solid var(--acid)}
+.stage-corners i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0}
+.stage-corners i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0}
+.stage-corners i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0}
+.stage-corners i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0}
+
+.stage-readout{position:absolute;bottom:12px;left:12px;right:12px;display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-mute);pointer-events:none}
+.stage-readout span b{color:var(--ink)}
+
+/* ——————————————— MARQUEE ——————————————— */
+.marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:22px 0;background:var(--bg)}
+.marquee-track{display:flex;gap:80px;animation:tick 45s linear infinite;white-space:nowrap;font-family:var(--font-display);font-size:clamp(1.4rem,3vw,2.4rem);letter-spacing:-.02em;color:var(--ink-dim);font-weight:300}
+.marquee-track span{display:inline-flex;align-items:center;gap:80px}
+.marquee-track em{font-family:var(--font-serif);font-style:italic;color:var(--acid);font-weight:400}
+.marquee-dot{width:8px;height:8px;background:var(--ink-mute);border-radius:50%;flex-shrink:0}
+
+/* ——————————————— DIVISIONS ——————————————— */
+.section{position:relative;padding:120px 28px;max-width:1440px;margin:0 auto}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:56px;gap:32px;flex-wrap:wrap}
+.section-tag{font-family:var(--font-mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-mute);display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.section-tag::before{content:"";width:24px;height:1px;background:var(--acid)}
+.section-title{font-family:var(--font-display);font-size:clamp(2rem,5vw,3.6rem);font-weight:400;letter-spacing:-.025em;line-height:1;max-width:700px}
+.section-title em{font-family:var(--font-serif);font-style:italic;font-weight:400}
+.section-sub{font-size:15px;color:var(--ink-dim);max-width:360px;line-height:1.6}
+
+/* DIVISIONS EXPLORER */
+.explorer{display:grid;grid-template-columns:1fr 1.2fr;gap:0;border:1px solid var(--line);min-height:520px}
+.explorer-list{display:flex;flex-direction:column;border-right:1px solid var(--line)}
+.div-row{display:grid;grid-template-columns:60px 1fr auto;gap:20px;align-items:center;padding:28px 28px;border-bottom:1px solid var(--line);cursor:pointer;position:relative;transition:background .3s}
+.div-row:last-child{border-bottom:0}
+.div-row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--acid);transform:scaleY(0);transform-origin:top;transition:transform .4s cubic-bezier(.2,.9,.25,1)}
+.div-row.active::before{transform:scaleY(1)}
+.div-row.active{background:rgba(200,255,0,.03)}
+.div-row:hover{background:rgba(200,255,0,.02)}
+.div-num{font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);letter-spacing:.1em}
+.div-title{font-family:var(--font-display);font-size:22px;font-weight:400;letter-spacing:-.01em}
+.div-role{font-family:var(--font-mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-mute);margin-top:3px}
+.div-arrow{font-family:var(--font-mono);color:var(--ink-mute);font-size:18px;transition:transform .3s,color .3s}
+.div-row.active .div-arrow{color:var(--acid);transform:translateX(4px)}
+.div-row.active .div-title{color:var(--acid)}
+
+.explorer-detail{padding:48px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.det-body{position:relative;z-index:2}
+.det-label{font-family:var(--font-mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--acid);margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.det-label::before{content:"";width:24px;height:1px;background:var(--acid)}
+.det-title{font-family:var(--font-display);font-size:clamp(1.8rem,3.5vw,2.6rem);line-height:1;letter-spacing:-.025em;margin-bottom:20px;font-weight:400}
+.det-title em{font-family:var(--font-serif);font-style:italic}
+.det-desc{font-size:15px;line-height:1.6;color:var(--ink-dim);max-width:440px;margin-bottom:28px}
+.det-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border-top:1px solid var(--line);margin-top:28px}
+.det-stats .s{background:var(--bg);padding:20px 0;padding-right:16px}
+.det-stats .n{font-family:var(--font-display);font-size:26px;font-weight:400;letter-spacing:-.02em;color:var(--acid)}
+.det-stats .l{font-family:var(--font-mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-mute);margin-top:4px}
+.det-link{margin-top:32px;font-family:var(--font-mono);font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink);display:inline-flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;transition:color .3s,border-color .3s;width:fit-content}
+.det-link:hover{color:var(--acid);border-color:var(--acid)}
+
+.det-ornament{position:absolute;right:-40px;bottom:-60px;font-family:var(--font-display);font-size:320px;line-height:.8;font-weight:200;color:var(--ink);opacity:.03;letter-spacing:-.05em;pointer-events:none;user-select:none}
+
+/* ——————————————— MICHAEL ——————————————— */
+.founder{padding:120px 28px;max-width:1440px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.4fr;gap:64px;align-items:end}
+.founder-photo{position:relative;aspect-ratio:3/4;background:var(--bg-2);overflow:hidden;border:1px solid var(--line)}
+.founder-photo img{width:100%;height:100%;object-fit:cover;filter:grayscale(.15) contrast(1.05)}
+.founder-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,.6) 100%)}
+.founder-tag{position:absolute;bottom:16px;left:16px;right:16px;z-index:2;font-family:var(--font-mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--acid);display:flex;justify-content:space-between}
+.founder-q{font-family:var(--font-serif);font-size:clamp(1.6rem,3.4vw,2.8rem);line-height:1.15;font-style:italic;font-weight:400;color:var(--ink);margin-bottom:32px;letter-spacing:-.01em}
+.founder-q::before{content:"\201C ";color:var(--acid)}
+.founder-q::after{content:" \201D";color:var(--acid)}
+.founder-attr{font-family:var(--font-mono);font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:8px;display:flex;align-items:center;gap:12px}
+.founder-attr::before{content:"";width:32px;height:1px;background:var(--ink-mute)}
+.founder-name{font-family:var(--font-display);font-size:22px;letter-spacing:-.01em}
+.founder-bio{margin-top:28px;font-size:14px;line-height:1.6;color:var(--ink-dim);max-width:560px}
+
+/* ——————————————— EVENTS STRIP ——————————————— */
+.events-strip{padding:100px 28px;border-top:1px solid var(--line);max-width:1440px;margin:0 auto}
+.events-list{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-bottom:0}
+.ev{padding:36px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;transition:background .3s;position:relative;overflow:hidden}
+.ev:last-child{border-right:0}
+.ev:hover{background:rgba(200,255,0,.02)}
+.ev-name{font-family:var(--font-display);font-size:28px;letter-spacing:-.02em;margin-bottom:8px}
+.ev-dates{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--acid);margin-bottom:18px}
+.ev-desc{font-size:14px;line-height:1.6;color:var(--ink-dim);margin-bottom:28px}
+.ev-link{font-family:var(--font-mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px;color:var(--ink);padding-bottom:6px;border-bottom:1px solid var(--line-2);transition:color .3s,border-color .3s}
+.ev:hover .ev-link{color:var(--acid);border-color:var(--acid)}
+
+/* ——————————————— DETAIL SECTIONS ——————————————— */
+.detail-sec{padding:120px 28px}
+.det-split{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;max-width:1200px;margin:0 auto}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);max-width:460px}
+.stat{background:var(--bg);padding:24px}
+.stat .n{font-family:var(--font-display);font-size:34px;letter-spacing:-.02em;color:var(--acid);font-weight:400}
+.stat .l{font-family:var(--font-mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-mute);margin-top:6px}
+.tl-panel{background:var(--bg-2);border:1px solid var(--line);padding:36px}
+.tl-row{display:grid;grid-template-columns:12px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.tl-row:last-child{border:0}
+.tl-row .tl-dot{width:8px;height:8px;background:var(--acid);border-radius:50%;margin-top:7px}
+.tl-row b{font-family:var(--font-display);font-weight:500;font-size:15px;color:var(--ink);display:block;margin-bottom:4px}
+.tl-row p{font-size:13px;color:var(--ink-dim);line-height:1.55}
+
+/* events cards */
+.ev-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1200px;margin:0 auto}
+.ev-card{background:var(--bg-2);border:1px solid var(--line);transition:border-color .3s,transform .3s;overflow:hidden}
+.ev-card:hover{border-color:var(--acid);transform:translateY(-4px)}
+.ev-banner{height:200px;background-size:cover;background-position:center;position:relative}
+.ev-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.3) 100%)}
+.ev-banner-logo{display:flex;align-items:center;justify-content:center}
+.ev-logo-t{font-family:var(--font-serif);font-style:italic;font-size:34px;color:#ffd36b;filter:drop-shadow(0 2px 8px rgba(0,0,0,.4))}
+.ev-logo-t.ember{color:#ff8a2a;font-family:var(--font-display);font-style:normal;font-weight:700}
+.ev-body{padding:26px}
+.ev-body p{font-size:14px;color:var(--ink-dim);line-height:1.6;margin-bottom:16px}
+.ev-tags{display:flex;gap:8px;margin-bottom:16px}
+.ev-tags span{font-family:var(--font-mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;padding:5px 10px;border:1px solid var(--line-2);color:var(--ink-dim)}
+.ev-link-a{font-family:var(--font-mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--acid);border-bottom:1px solid var(--acid);padding-bottom:4px}
+
+/* capital */
+.feat-list{margin-top:28px;display:flex;flex-direction:column;gap:14px;max-width:520px}
+.feat{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:18px;border:1px solid var(--line);background:var(--bg-2);transition:border-color .3s}
+.feat:hover{border-color:var(--acid)}
+.feat-ic{width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:rgba(200,255,0,.08);color:var(--acid);font-family:var(--font-mono)}
+.feat b{font-family:var(--font-display);font-size:15px;color:var(--ink);display:block;margin-bottom:4px;font-weight:500}
+.feat p{font-size:13px;color:var(--ink-dim);line-height:1.55}
+.cap-card{background:var(--bg-2);border:1px solid var(--line);padding:44px;text-align:center}
+.cap-card h3{font-family:var(--font-display);font-size:26px;margin-bottom:12px;letter-spacing:-.02em;font-weight:400}
+.cap-card > p{font-size:14px;color:var(--ink-dim);margin-bottom:28px;line-height:1.6}
+.cap-stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+.cs{background:var(--bg);padding:22px}
+.cs .n{font-family:var(--font-display);font-size:26px;color:var(--acid);letter-spacing:-.02em}
+.cs .l{font-family:var(--font-mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-mute);margin-top:6px}
+
+/* strategies */
+.strat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1200px;margin:0 auto}
+.strat{padding:32px 24px;border:1.5px solid;background:var(--bg-2);display:flex;flex-direction:column;align-items:center;text-align:center;min-height:280px;transition:transform .3s}
+.strat:hover{transform:translateY(-6px)}
+.strat.c1{border-color:rgba(200,255,0,.35)}
+.strat.c2{border-color:rgba(0,229,209,.35)}
+.strat.c3{border-color:rgba(91,108,255,.35)}
+.strat.c4{border-color:rgba(255,138,42,.4)}
+.strat-ic{width:52px;height:52px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:20px;font-family:var(--font-mono)}
+.strat.c1 .strat-ic{background:rgba(200,255,0,.1);color:var(--acid)}
+.strat.c2 .strat-ic{background:rgba(0,229,209,.1);color:#00e5d1}
+.strat.c3 .strat-ic{background:rgba(91,108,255,.1);color:#7f8cff}
+.strat.c4 .strat-ic{background:rgba(255,138,42,.1);color:#ff8a2a}
+.strat b{font-family:var(--font-display);font-weight:500;font-size:15px;color:var(--ink);margin-bottom:10px;display:block}
+.strat p{font-size:13px;color:var(--ink-dim);line-height:1.6;flex:1}
+.strat-num{font-family:var(--font-display);font-size:26px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);width:100%;font-weight:300;letter-spacing:-.02em}
+.strat.c1 .strat-num{color:var(--acid)}
+.strat.c2 .strat-num{color:#00e5d1}
+.strat.c3 .strat-num{color:#7f8cff}
+.strat.c4 .strat-num{color:#ff8a2a}
+
+/* fund */
+.fund-card{display:grid;grid-template-columns:auto 1fr;gap:48px;align-items:center;max-width:1200px;margin:0 auto;padding:48px;border:1.5px solid rgba(200,255,0,.3);background:rgba(200,255,0,.03)}
+.fund-book{display:flex;flex-direction:column;align-items:center;gap:12px}
+.fund-book img{width:260px;box-shadow:0 16px 50px rgba(0,0,0,.5)}
+.fund-badge{font-family:var(--font-mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;padding:5px 12px;border:1px solid rgba(200,255,0,.4);color:var(--acid);background:rgba(200,255,0,.06)}
+.fund-stats{display:flex;gap:40px;margin:28px 0}
+.fund-stats .n{font-family:var(--font-display);font-size:30px;letter-spacing:-.02em;font-weight:400;color:var(--acid)}
+.fund-stats .l{font-family:var(--font-mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-mute);margin-top:6px}
+.fund-bullets{list-style:none;margin-top:8px}
+.fund-bullets li{position:relative;padding-left:20px;font-size:14px;color:var(--ink-dim);line-height:1.6;margin-bottom:8px}
+.fund-bullets li::before{content:"•";position:absolute;left:0;color:var(--acid)}
+.fund-credit{font-family:var(--font-serif);font-style:italic;font-size:14px;color:var(--ink-dim);margin-top:16px}
+.fund-cta{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+
+/* leadership */
+.leader-card{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:340px 1fr;gap:48px;padding:48px;border:1px solid var(--line);background:var(--bg-2)}
+.leader-left img{width:100%;aspect-ratio:1/1.1;object-fit:cover;border:1px solid var(--line);filter:grayscale(.1)}
+.leader-right h3{font-family:var(--font-display);font-size:28px;font-weight:400;letter-spacing:-.02em;margin-bottom:6px}
+.leader-role{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--acid);margin-bottom:20px}
+.leader-right p{font-size:14px;color:var(--ink-dim);line-height:1.65;margin-bottom:14px}
+.leader-right em{font-style:italic;color:var(--acid);font-family:var(--font-serif);font-size:15px}
+.leader-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+.leader-tags span{font-family:var(--font-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;border:1px solid var(--line-2);color:var(--ink-dim)}
+.leader-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);max-width:920px;margin:36px auto 0;border:1px solid var(--line)}
+.leader-stats > div{background:var(--bg);padding:24px;text-align:center}
+.leader-stats .n{font-family:var(--font-display);font-size:30px;color:var(--acid);letter-spacing:-.02em}
+.leader-stats .l{font-family:var(--font-mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-mute);margin-top:6px}
+
+/* cta medium */
+.cta-medium{padding:110px 28px;text-align:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cta-medium h2{font-family:var(--font-display);font-size:clamp(2rem,5vw,3.6rem);font-weight:400;letter-spacing:-.02em;margin-bottom:16px}
+.cta-medium h2 em{font-family:var(--font-serif);font-style:italic;color:var(--acid)}
+.cta-medium p{color:var(--ink-dim);max-width:520px;margin:0 auto;font-size:15px}
+
+/* media */
+.media-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);max-width:1200px;margin:0 auto}
+.media-item{background:var(--bg);padding:28px;cursor:pointer;transition:background .3s}
+.media-item:hover{background:rgba(200,255,0,.03)}
+.mi-src{font-family:var(--font-mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--acid);margin-bottom:14px}
+.mi-title{font-family:var(--font-display);font-size:17px;line-height:1.3;margin-bottom:18px;letter-spacing:-.01em}
+.mi-date{font-family:var(--font-mono);font-size:10px;color:var(--ink-mute);letter-spacing:.1em}
+
+/* contact */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:72px;max-width:1200px;margin:0 auto;align-items:start}
+.contact-info{margin-top:28px;display:flex;flex-direction:column;gap:12px}
+.ci{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:18px;background:var(--bg-2);border:1px solid var(--line)}
+.ci-ic{width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:rgba(200,255,0,.08);color:var(--acid);font-family:var(--font-mono)}
+.ci b{font-family:var(--font-display);font-size:14px;color:var(--ink);font-weight:500}
+.ci p{font-size:13px;color:var(--ink-dim)}
+.contact-form{display:flex;flex-direction:column;gap:12px;background:var(--bg-2);border:1px solid var(--line);padding:32px}
+.contact-form input,.contact-form select,.contact-form textarea{background:var(--bg);border:1px solid var(--line-2);color:var(--ink);padding:14px 16px;font-family:var(--font-display);font-size:14px;outline:none;transition:border-color .2s;font-family:var(--font-mono)}
+.contact-form input:focus,.contact-form select:focus,.contact-form textarea:focus{border-color:var(--acid)}
+.contact-form textarea{resize:vertical;min-height:120px;font-family:var(--font-display)}
+
+@media(max-width:960px){
+  .det-split,.fund-card,.leader-card,.contact-grid{grid-template-columns:1fr;gap:32px;padding:32px}
+  .ev-cards,.strat-grid,.media-grid{grid-template-columns:1fr}
+  .leader-stats{grid-template-columns:1fr}
+  .fund-book img{width:200px}
+  .stat-grid{grid-template-columns:1fr 1fr}
+}
+
+/* ——————————————— FOOTER ——————————————— */
+.cta-big{padding:120px 28px;text-align:center;border-top:1px solid var(--line);position:relative;overflow:hidden}
+.cta-big h2{font-family:var(--font-display);font-size:clamp(2.4rem,7vw,6rem);line-height:.95;letter-spacing:-.03em;font-weight:400;margin-bottom:40px}
+.cta-big h2 em{font-family:var(--font-serif);font-style:italic;color:var(--acid)}
+.cta-big .btn{margin-top:24px}
+
+footer{border-top:1px solid var(--line);padding:48px 28px;display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;color:var(--ink-mute);flex-wrap:wrap;gap:20px}
+footer a:hover{color:var(--acid)}
+
+/* ——————————————— TWEAKS ——————————————— */
+.tweaks{position:fixed;right:20px;bottom:20px;z-index:200;background:#0a0a0c;border:1px solid var(--line-2);padding:20px;width:280px;font-family:var(--font-mono);font-size:11px;display:none;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.tweaks.show{display:block}
+.tweaks h5{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:12px}
+.tweaks .var-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:16px}
+.tweaks .var-row button{background:transparent;border:1px solid var(--line-2);color:var(--ink-dim);padding:10px;font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.tweaks .var-row button.on{background:var(--acid);color:#000;border-color:var(--acid)}
+.tweaks label{display:flex;justify-content:space-between;margin-bottom:8px;color:var(--ink-dim)}
+.tweaks input[type=range]{width:100%;margin-bottom:14px;accent-color:var(--acid)}
+.tweaks .swatches{display:flex;gap:6px;margin-bottom:12px}
+.tweaks .sw{width:24px;height:24px;cursor:pointer;border:1px solid var(--line-2)}
+.tweaks .sw.on{outline:2px solid var(--ink);outline-offset:2px}
+
+/* Variation-specific */
+body[data-variant="2"]{--acid:#ff3864;--acid-2:#ff6688}
+body[data-variant="3"]{--acid:#00e5d1;--acid-2:#4fefdf}
+
+body[data-variant="2"] .hero h1 .ac,
+body[data-variant="3"] .hero h1 .ac{color:var(--acid)}
+
+/* VARIANT 2 — EDITORIAL WITH BIG NUMERAL */
+body[data-variant="2"] .hero-grid{grid-template-columns:1fr}
+body[data-variant="2"] .stage{max-width:none;aspect-ratio:unset;height:60vh;margin:40px 0 0;grid-column:1}
+body[data-variant="2"] .hero h1{font-size:clamp(3rem,12vw,12rem);font-weight:300}
+
+/* VARIANT 3 — SPLIT TERMINAL */
+body[data-variant="3"]{--bg:#0a0d0a}
+body[data-variant="3"] .hero{background:repeating-linear-gradient(transparent 0 39px,rgba(0,229,209,.035) 39px 40px)}
+body[data-variant="3"] .hero h1{font-family:var(--font-mono);font-size:clamp(1.8rem,4.6vw,4.2rem);font-weight:500;letter-spacing:-.01em;line-height:1.05;text-transform:uppercase}
+body[data-variant="3"] .hero h1 .ser{font-family:var(--font-mono);font-style:normal}
+
+/* RESPONSIVE */
+@media(max-width:960px){
+  .hero-grid{grid-template-columns:1fr;gap:32px}
+  .stage{max-width:460px;margin:0 auto}
+  .explorer{grid-template-columns:1fr}
+  .explorer-list{border-right:0;border-bottom:1px solid var(--line)}
+  .founder{grid-template-columns:1fr;gap:32px}
+  .events-list{grid-template-columns:1fr}
+  .ev{border-right:0}
+  .nav-menu a:not(.nav-cta){display:none}
+  .tweaks{width:calc(100vw - 40px)}
+}
+</style>
+</head>
+<body data-variant="1">
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track" id="tickerTrack"></div>
+</div>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <a href="#" class="nav-logo">
+    <span class="bug"></span>
+    <span>Transform Ventures</span>
+  </a>
+  <ul class="nav-menu">
+    <li><a href="#group">About</a></li>
+    <li class="has-dd">
+      <a href="#divisions" class="dd-trigger">Divisions <span class="chev">▾</span></a>
+      <div class="dd-panel dd-panel-wide">
+        <a href="#group" class="dd-item">
+          <span class="dd-ic">◣</span>
+          <span class="dd-txt"><b>Transform Group</b><em>Communications & PR</em></span>
+        </a>
+        <a href="#events-full" class="dd-item">
+          <span class="dd-ic">◈</span>
+          <span class="dd-txt"><b>Transform Events</b><em>Tokenize / BitAngels / Tiger Mansion</em></span>
+        </a>
+        <a href="#capital" class="dd-item">
+          <span class="dd-ic">⌾</span>
+          <span class="dd-txt"><b>Transform Capital</b><em>Family office</em></span>
+        </a>
+        <a href="#strategies" class="dd-item">
+          <span class="dd-ic">⬡</span>
+          <span class="dd-txt"><b>Transform Strategies</b><em>Advisory & consulting</em></span>
+        </a>
+        <a href="#fund" class="dd-item">
+          <span class="dd-ic">₿</span>
+          <span class="dd-txt"><b>Bitcoin Supercycle Fund</b><em>BTC investment fund</em></span>
+        </a>
+      </div>
+    </li>
+    <li><a href="#events-full">Events</a></li>
+    <li class="has-dd">
+      <a href="#media" class="dd-trigger">Media <span class="chev">▾</span></a>
+      <div class="dd-panel">
+        <a href="#media" class="dd-item">
+          <span class="dd-ic">▤</span>
+          <span class="dd-txt"><b>News & Press</b><em>Interviews & media coverage</em></span>
+        </a>
+        <a href="#media" class="dd-item">
+          <span class="dd-ic">✎</span>
+          <span class="dd-txt"><b>Blog</b><em>Insights & analysis</em></span>
+        </a>
+      </div>
+    </li>
+    <li><a href="#leadership">Leadership</a></li>
+    <li><a href="#contact-full" class="nav-cta">Contact</a></li>
+  </ul>
+</nav>
+
+<div class="grain"></div>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+
+<!-- ——————————————— HERO ——————————————— -->
+<section class="hero" id="hero">
+  <div class="hero-grid">
+    <div class="hero-content">
+      <div class="hero-meta">
+        <span>TV.io / 001</span>
+        <span>SJU ∙ PR</span>
+        <span class="live"><span class="d"></span>Cycle 04 — Accumulation</span>
+      </div>
+
+      <h1>
+        Capital for the<br>
+        <span class="ser ac">next cycle,</span><br>
+        priced <span class="shuffle" id="shuffleWord">today.</span>.
+      </h1>
+
+      <p class="hero-sub">
+        <b>Transform Ventures</b> deploys capital, distribution, and operational infrastructure to blockchain founders across five integrated divisions. Founded by <b>Michael Terpin</b>. Based in San Juan, PR. Deal-sourcing since 2013.
+      </p>
+
+      <div class="hero-cta">
+        <a href="#divisions" class="btn primary">Explore divisions <span class="arrow">→</span></a>
+        <a href="#contact" class="btn">Book a call <span class="arrow">↗</span></a>
+      </div>
+
+      <div class="hero-index">
+        <div class="ix"><div class="n">400<small>+</small></div><div class="l">Portfolio / 12y</div></div>
+        <div class="ix"><div class="n">5</div><div class="l">Divisions</div></div>
+        <div class="ix"><div class="n">$2<small>00M</small></div><div class="l">Exit / Marketwire</div></div>
+        <div class="ix"><div class="n">13</div><div class="l">Years since 2013</div></div>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="stage-corners"><i></i><i></i><i></i><i></i></div>
+      <div class="stage-hud">
+        <span class="tag">OBJ / <b id="hudObj">CORE.01</b></span>
+        <span class="tag" id="hudFps">FPS <b>60</b></span>
+      </div>
+      <div class="stage-readout">
+        <span>POS <b id="hudPos">0.000, 0.000</b></span>
+        <span>Δ <b id="hudDelta">0.000</b></span>
+        <span>DRAG TO ROTATE</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ——————————————— MARQUEE ——————————————— -->
+<div class="marquee">
+  <div class="marquee-track">
+    <span>Capital <em>/ Distribution</em></span><span class="marquee-dot"></span>
+    <span>Tokenize <em>∙ BitAngels</em></span><span class="marquee-dot"></span>
+    <span>400+ <em>founders</em></span><span class="marquee-dot"></span>
+    <span>Transform <em>Group</em></span><span class="marquee-dot"></span>
+    <span>Bitcoin <em>Supercycle</em></span><span class="marquee-dot"></span>
+    <span>Since <em>2013</em></span><span class="marquee-dot"></span>
+    <span>Capital <em>/ Distribution</em></span><span class="marquee-dot"></span>
+    <span>Tokenize <em>∙ BitAngels</em></span><span class="marquee-dot"></span>
+    <span>400+ <em>founders</em></span><span class="marquee-dot"></span>
+    <span>Transform <em>Group</em></span><span class="marquee-dot"></span>
+    <span>Bitcoin <em>Supercycle</em></span><span class="marquee-dot"></span>
+    <span>Since <em>2013</em></span><span class="marquee-dot"></span>
+  </div>
+</div>
+
+<!-- ——————————————— DIVISIONS EXPLORER ——————————————— -->
+<section class="section" id="divisions">
+  <div class="section-head">
+    <div>
+      <div class="section-tag">002 — Operating map</div>
+      <h2 class="section-title">Five divisions. <em>One operator.</em></h2>
+    </div>
+    <p class="section-sub">A vertically integrated stack: communications, events, capital, strategy, and a public BTC fund. Each division compounds the next.</p>
+  </div>
+
+  <div class="explorer" id="explorer">
+    <div class="explorer-list"></div>
+    <div class="explorer-detail" id="explorerDetail"></div>
+  </div>
+</section>
+
+<!-- ——————————————— DETAIL: TRANSFORM GROUP ——————————————— -->
+<section class="section detail-sec" id="group">
+  <div class="det-split">
+    <div>
+      <div class="section-tag">Transform Group</div>
+      <h2 class="section-title">The communications <em>powerhouse</em> behind crypto.</h2>
+      <p class="det-desc" style="margin-top:24px;max-width:520px">Founded by Michael Terpin — known as the "Godfather of Crypto" (CNBC) — Transform Group is the pioneering blockchain and Web3 PR agency with 400+ clients since 2013, including the launches of Ethereum and Tether.</p>
+      <div class="stat-grid" style="margin-top:36px">
+        <div class="stat"><div class="n">400+</div><div class="l">PR Clients Since 2013</div></div>
+        <div class="stat"><div class="n">2013</div><div class="l">BitAngels Founded</div></div>
+        <div class="stat"><div class="n">$200M</div><div class="l">Marketwire Exit</div></div>
+        <div class="stat"><div class="n">PR</div><div class="l">Based in Puerto Rico</div></div>
+      </div>
+    </div>
+    <div class="tl-panel">
+      <div class="tl-row"><span class="tl-dot"></span><div><b>Marketwire Founded (1994)</b><p>First Internet-based newswire. Backed by Sequoia Capital & Hummer Winblad. Sold to NASDAQ for $200M.</p></div></div>
+      <div class="tl-row"><span class="tl-dot"></span><div><b>BitAngels & Transform Group (2013)</b><p>Co-founded the first crypto angel group and launched the pioneering blockchain PR agency — 400+ clients including Ethereum & Tether.</p></div></div>
+      <div class="tl-row"><span class="tl-dot"></span><div><b>CoinAgenda → Tokenize</b><p>Created the leading conference series connecting mainstream investors with blockchain and crypto investments.</p></div></div>
+      <div class="tl-row"><span class="tl-dot"></span><div><b>Transform Ventures</b><p>Blockchain and AI advisory and venture studio. Five divisions spanning events, capital, strategy, and fund management.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ——————————————— DETAIL: EVENTS ——————————————— -->
+<section class="section detail-sec" id="events-full">
+  <div style="text-align:center;max-width:720px;margin:0 auto 56px">
+    <div class="section-tag" style="justify-content:center">Transform Events</div>
+    <h2 class="section-title" style="margin:0 auto 16px">Where the <em>industry connects.</em></h2>
+    <p class="det-desc" style="margin:0 auto">Flagship blockchain conferences and crypto networking events bringing together industry leaders, angel investors, and founders for deal-making and knowledge sharing.</p>
+  </div>
+  <div class="ev-cards">
+    <a href="https://tokenizeconference.com/" target="_blank" rel="noopener" class="ev-card">
+      <div class="ev-banner" style="background-image:url('assets/images/tokenize-vegas.jpg')"></div>
+      <div class="ev-body">
+        <p>A premier blockchain conference bringing together industry leaders, investors, and innovators to explore the future of tokenization.</p>
+        <div class="ev-tags"><span>Conference</span><span>Las Vegas 2026</span></div>
+        <span class="ev-link-a">Visit Website ↗</span>
+      </div>
+    </a>
+    <a href="https://bitangels.network/" target="_blank" rel="noopener" class="ev-card">
+      <div class="ev-banner ev-banner-logo" style="background:rgb(55, 56, 87)"><img src="project/assets/images/bitangels-logo.png" alt="BitAngels" style="max-width:70%;max-height:60%;object-fit:contain"></div>
+      <div class="ev-body">
+        <p>Co-founded by Michael Terpin in 2013. The world's first angel investor network for digital currency startups.</p>
+        <div class="ev-tags"><span>Since 2013</span><span>Angel Network</span></div>
+        <span class="ev-link-a">Visit Website ↗</span>
+      </div>
+    </a>
+    <a href="https://www.tigermansionlv.com/" target="_blank" rel="noopener" class="ev-card">
+      <div class="ev-banner" style="background-image:url('assets/images/tigermansion-event.jpg')"></div>
+      <div class="ev-body">
+        <p>An exclusive, invite-only gathering for top-tier crypto investors and founders. Intimate, curated networking.</p>
+        <div class="ev-tags"><span>Invite Only</span><span>Exclusive</span></div>
+        <span class="ev-link-a">Visit Website ↗</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- ——————————————— DETAIL: CAPITAL ——————————————— -->
+<section class="section detail-sec" id="capital">
+  <div class="det-split">
+    <div>
+      <div class="section-tag">Transform Capital</div>
+      <h2 class="section-title">Michael Terpin's <em>family office.</em></h2>
+      <p class="det-desc" style="margin-top:24px;max-width:500px">Deploying strategic capital into blockchain protocols, DeFi infrastructure, and crypto projects. A Puerto Rico-based crypto family office with deep conviction and a long-term investment horizon.</p>
+      <div class="feat-list">
+        <div class="feat"><span class="feat-ic">◈</span><div><b>Strategic Investments</b><p>Direct investments into high-potential blockchain protocols, infrastructure, and applications.</p></div></div>
+        <div class="feat"><span class="feat-ic">⌛</span><div><b>Long-Term Conviction</b><p>Patient capital with deep understanding of market cycles and adoption curves.</p></div></div>
+        <div class="feat"><span class="feat-ic">⬢</span><div><b>Ecosystem Access</b><p>Portfolio companies gain access to the full Transform Ventures ecosystem.</p></div></div>
+        <div class="feat"><span class="feat-ic">◉</span><div><b>Hands-On Support</b><p>Active guidance on go-to-market, partnerships, and scaling.</p></div></div>
+      </div>
+    </div>
+    <div class="cap-card">
+      <h3>Transform Capital</h3>
+      <p>Patient, conviction-driven capital backing the next generation of blockchain infrastructure and protocols.</p>
+      <div class="cap-stats">
+        <div class="cs"><div class="n">10+</div><div class="l">Years in Crypto</div></div>
+        <div class="cs"><div class="n">Multi</div><div class="l">Strategy Approach</div></div>
+        <div class="cs"><div class="n">Direct</div><div class="l">Portfolio Access</div></div>
+        <div class="cs"><div class="n">Global</div><div class="l">Network Reach</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ——————————————— DETAIL: STRATEGIES ——————————————— -->
+<section class="section detail-sec" id="strategies">
+  <div style="text-align:center;max-width:720px;margin:0 auto 56px">
+    <div class="section-tag" style="justify-content:center">Transform Strategies</div>
+    <h2 class="section-title" style="margin:0 auto 16px">Expert advisory for <em>blockchain projects.</em></h2>
+    <p class="det-desc" style="margin:0 auto">Decades of combined experience in token launch strategy, crypto go-to-market planning, tokenomics design, and investor relations — helping blockchain ventures succeed from seed to scale.</p>
+  </div>
+  <div class="strat-grid">
+    <div class="strat c1"><span class="strat-ic">▲</span><b>Token Launch Strategy</b><p>End-to-end advisory on token design, distribution, and launch execution for maximum market impact.</p><span class="strat-num">01</span></div>
+    <div class="strat c1"><span class="strat-ic">▣</span><b>Go-to-Market Planning</b><p>Strategic positioning, messaging, and market entry plans tailored to the blockchain landscape.</p><span class="strat-num">02</span></div>
+    <div class="strat c1"><span class="strat-ic">◆</span><b>Ecosystem Development</b><p>Building partnerships, community, and network effects for sustainable project growth.</p><span class="strat-num">03</span></div>
+    <div class="strat c1"><span class="strat-ic">◉</span><b>Investor Relations</b><p>Connecting projects with the right capital partners and managing ongoing investor communications.</p><span class="strat-num">04</span></div>
+  </div>
+</section>
+
+<!-- ——————————————— DETAIL: SUPERCYCLE FUND ——————————————— -->
+<section class="section detail-sec" id="fund">
+  <div class="fund-card">
+    <div class="fund-book">
+      <img src="project/assets/images/bitcoin-supercycle-book.jpg" alt="Bitcoin Supercycle">
+      <span class="fund-badge">Amazon Best Seller</span>
+    </div>
+    <div>
+      <div class="section-tag">Investment Fund</div>
+      <h2 class="section-title" style="color:var(--ink)">Bitcoin Supercycle Fund</h2>
+      <p class="det-desc" style="margin-top:20px;max-width:540px">The first liquid bitcoin-only hedge fund combining the "Four Seasons of Bitcoin" cycle model with algorithmic trading and season-specific strategies to maximize returns.</p>
+      <div class="fund-stats">
+        <div><div class="n">100%</div><div class="l">Bitcoin-Only</div></div>
+        <div><div class="n">Algo</div><div class="l">Algorithmic Trading</div></div>
+        <div><div class="n">4 Seasons</div><div class="l">Cycle-Driven Model</div></div>
+      </div>
+      <ul class="fund-bullets">
+        <li>Seasonal trading signals — sell near cycle peaks, buy near bottoms</li>
+        <li>Backtested returns significantly outperforming BTC-USD</li>
+        <li>Coinbase Prime custody ∙ NAV Fund Services administration</li>
+      </ul>
+      <p class="fund-credit"><em>Bitcoin Supercycle: How the Crypto Calendar Can Make You Rich</em> — by Michael Terpin (2024)</p>
+      <div class="fund-cta">
+        <a href="#contact-full" class="btn">Learn More <span class="arrow">→</span></a>
+        <a href="#" class="btn primary">Buy on Amazon <span class="arrow">↗</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ——————————————— LEADERSHIP ——————————————— -->
+<section class="section detail-sec" id="leadership">
+  <div style="text-align:center;max-width:720px;margin:0 auto 56px">
+    <div class="section-tag" style="justify-content:center">Leadership</div>
+    <h2 class="section-title" style="margin:0 auto 16px">Meet the <em>founder.</em></h2>
+    <p class="det-desc" style="margin:0 auto">One of the most recognized figures in blockchain and cryptocurrency — early bitcoin investor, author, and the entrepreneur CNBC called the "Godfather of Crypto."</p>
+  </div>
+  <div class="leader-card">
+    <div class="leader-left">
+      <img src="project/assets/images/michael-terpin.jpg" alt="Michael Terpin">
+    </div>
+    <div class="leader-right">
+      <h3>Michael Terpin</h3>
+      <div class="leader-role">Founder & CEO, Transform Ventures · CEO & CIO, Bitcoin Supercycle Fund</div>
+      <p>Early bitcoin investor, thought leader, and serial entrepreneur — known as the <em>"Godfather of Crypto"</em> (CNBC). Chief Investment Officer of the Bitcoin Supercycle Fund and author of <em>Bitcoin Supercycle</em> (Skyhorse Publishing, 2024), which correctly predicted the early November 2024 all-time high for bitcoin. Developed the "Four Seasons of Bitcoin" cycle model in 2015.</p>
+      <p>Minority General Partner of Alpha Transform Holdings, Tradecraft Capital (liquid VC), and Sigma Capital (crypto VC). Co-founder of BitAngels (2013) and BitAngels Fund 1 (2014), the first crypto angel group. Creator of <em>Tokenize</em>, the leading conference series. Previously founded Marketwire, the first Internet-based newswire (backed by Sequoia Capital), sold to NASDAQ for $200M.</p>
+      <div class="leader-tags">
+        <span>Godfather of Crypto</span><span>CEO & CIO</span><span>Bitcoin Supercycle Author</span>
+        <span>BitAngels Co-Founder</span><span>Tokenize Creator</span><span>Alpha Transform Holdings</span>
+        <span>Marketwire Founder</span><span>Puerto Rico</span>
+      </div>
+    </div>
+  </div>
+  <div class="leader-stats">
+    <div><div class="n">2015</div><div class="l">Four Seasons Model Created</div></div>
+    <div><div class="n">$200M</div><div class="l">Marketwire Exit to NASDAQ</div></div>
+    <div><div class="n">2013</div><div class="l">First Crypto Angel Group</div></div>
+  </div>
+  <div style="text-align:center;margin-top:28px"><a href="#media" class="det-link" style="display:inline-flex">See Michael in the News & Media ↗</a></div>
+</section>
+
+<!-- ——————————————— CTA BIG ——————————————— -->
+<section class="cta-big" id="contact">
+  <h2>Ready to <em>transform</em><br>your blockchain venture?</h2>
+  <p style="color:var(--ink-dim);max-width:560px;margin:0 auto 36px;font-size:16px">Whether you're raising capital, launching a token, or need strategic guidance — let's connect.</p>
+  <div class="hero-cta" style="justify-content:center">
+    <a href="#contact-full" class="btn primary">Start a Conversation <span class="arrow">→</span></a>
+    <a href="#media" class="btn">Latest News & Media <span class="arrow">↗</span></a>
+  </div>
+</section>
+
+<!-- ——————————————— MEDIA ——————————————— -->
+<section class="section detail-sec" id="media">
+  <div class="section-head">
+    <div>
+      <div class="section-tag">News & Media</div>
+      <h2 class="section-title">In the <em>press.</em></h2>
+    </div>
+    <p class="section-sub">Selected appearances, interviews, and coverage across leading financial and tech outlets.</p>
+  </div>
+  <div class="media-grid">
+    <div class="media-item"><div class="mi-src">CNBC</div><div class="mi-title">The "Godfather of Crypto" on the next bitcoin cycle</div><div class="mi-date">Mar 2026</div></div>
+    <div class="media-item"><div class="mi-src">Forbes</div><div class="mi-title">Inside Transform Ventures' Puerto Rico playbook</div><div class="mi-date">Feb 2026</div></div>
+    <div class="media-item"><div class="mi-src">Bloomberg</div><div class="mi-title">Terpin on the Bitcoin Supercycle thesis</div><div class="mi-date">Jan 2026</div></div>
+    <div class="media-item"><div class="mi-src">CoinDesk</div><div class="mi-title">A decade after BitAngels: Terpin's take</div><div class="mi-date">Dec 2025</div></div>
+    <div class="media-item"><div class="mi-src">Wall St Journal</div><div class="mi-title">PR in PR: The family office reshaping crypto</div><div class="mi-date">Nov 2025</div></div>
+    <div class="media-item"><div class="mi-src">The Block</div><div class="mi-title">Tokenize Vegas draws record attendance</div><div class="mi-date">Oct 2025</div></div>
+  </div>
+</section>
+
+<!-- ——————————————— CONTACT ——————————————— -->
+<section class="section detail-sec" id="contact-full">
+  <div class="contact-grid">
+    <div>
+      <div class="section-tag">Get In Touch</div>
+      <h2 class="section-title">Let's build the <em>future together.</em></h2>
+      <p class="det-desc" style="margin-top:20px;max-width:440px">We'd love to hear about your project, partnership idea, or investment inquiry.</p>
+      <div class="contact-info">
+        <div class="ci"><span class="ci-ic">⌖</span><div><b>Location</b><p>San Juan, Puerto Rico</p></div></div>
+        <div class="ci"><span class="ci-ic">✉</span><div><b>Email</b><p>info@transformventures.io</p></div></div>
+        <div class="ci"><span class="ci-ic">◈</span><div><b>Interests</b><p>Investments, Advisory, Events, Partnerships</p></div></div>
+      </div>
+    </div>
+    <form class="contact-form" onsubmit="event.preventDefault();alert('Message received. We will respond within 48h.')">
+      <input type="text" placeholder="Your Name" required>
+      <input type="email" placeholder="Email Address" required>
+      <select required><option value="">I'm interested in...</option><option>Investment / Capital</option><option>Advisory / Strategy</option><option>Events / Partnerships</option><option>Press / Media</option></select>
+      <textarea placeholder="Tell us about your project..." rows="5" required></textarea>
+      <button type="submit" class="btn primary" style="justify-content:center">Send Message <span class="arrow">→</span></button>
+    </form>
+  </div>
+</section>
+
+<!-- ——————————————— FOUNDER QUOTE STRIP ——————————————— -->
+<section class="founder" id="founder">
+  <div class="founder-photo">
+    <img src="project/assets/images/michael-terpin.jpg" alt="Michael Terpin">
+    <div class="founder-tag"><span>MT / 1994 →</span><span>GODFATHER</span></div>
+  </div>
+  <div>
+    <div class="section-tag">003 — Founder</div>
+    <p class="founder-q">I started funding blockchain founders when Bitcoin was $13. The thesis hasn't changed. The <em style="font-family:var(--font-serif);color:var(--acid)">surface area</em> has.</p>
+    <div class="founder-attr">— On the record</div>
+    <div class="founder-name">Michael Terpin, Founder & CEO</div>
+    <p class="founder-bio">Founded Marketwire (1994, exit $200M to NASDAQ). Co-founded BitAngels (2013) — the first crypto angel group. Transform Group has represented 400+ blockchain projects including the launches of Ethereum and Tether. Author, <i>The Bitcoin Supercycle</i>.</p>
+  </div>
+</section>
+
+<!-- ——————————————— EVENTS ——————————————— -->
+<section class="events-strip" id="events">
+  <div class="section-head">
+    <div>
+      <div class="section-tag">004 — Where we convene</div>
+      <h2 class="section-title">Rooms <em>with signal.</em></h2>
+    </div>
+    <p class="section-sub">Curated gatherings for allocators, founders, and operators...</p>
+  </div>
+  <div class="events-list">
+    <a href="https://tokenizeconference.com/" target="_blank" rel="noopener" class="ev">
+      <div class="ev-name">Tokenize</div>
+      <div class="ev-dates">Vegas ∙ Oct 2026</div>
+      <p class="ev-desc">The flagship. 1,200+ allocators, founders, and protocol teams. Closed-door dealmaking by application.</p>
+      <span class="ev-link">tokenizeconference.com <span>↗</span></span>
+    </a>
+    <a href="https://bitangels.network/" target="_blank" rel="noopener" class="ev">
+      <div class="ev-name">BitAngels</div>
+      <div class="ev-dates">Global ∙ Monthly</div>
+      <p class="ev-desc">The original crypto angel network. Chapters in 30+ cities. Founded 2013 — pre-ICO, pre-DeFi, pre-everything.</p>
+      <span class="ev-link">bitangels.network <span>↗</span></span>
+    </a>
+    <a href="https://www.tigermansionlv.com/" target="_blank" rel="noopener" class="ev">
+      <div class="ev-name">Tiger Mansion</div>
+      <div class="ev-dates">Vegas ∙ Invite only</div>
+      <p class="ev-desc">A private residence. Seven figures minimum. Curated salons at the intersection of capital and crypto.</p>
+      <span class="ev-link">tigermansionlv.com <span>↗</span></span>
+    </a>
+  </div>
+</section>
+
+
+
+<footer>
+  <div>Transform Ventures © 2026 — San Juan, Puerto Rico</div>
+  <div>Not an offer to sell securities. Subject to qualification.</div>
+  <div><a href="#hero">Back to top ↑</a></div>
+</footer>
+
+<!-- ——————————————— TWEAKS ——————————————— -->
+<div class="tweaks" id="tweaks">
+  <h5>01 — Hero Variation</h5>
+  <div class="var-row">
+    <button data-var="1" class="on">V1 / 3D</button>
+    <button data-var="2">V2 / Editorial</button>
+    <button data-var="3">V3 / Terminal</button>
+  </div>
+  <h5>02 — Accent</h5>
+  <div class="swatches" id="swatches">
+    <div class="sw on" data-c="#c8ff00" style="background:#c8ff00"></div>
+    <div class="sw" data-c="#ff3864" style="background:#ff3864"></div>
+    <div class="sw" data-c="#00e5d1" style="background:#00e5d1"></div>
+    <div class="sw" data-c="#ff8a00" style="background:#ff8a00"></div>
+    <div class="sw" data-c="#ffffff" style="background:#ffffff"></div>
+  </div>
+  <h5>03 — 3D Object</h5>
+  <div class="var-row">
+    <button data-obj="ico" class="on">Icosahedron</button>
+    <button data-obj="torus">Torus Knot</button>
+    <button data-obj="sphere">Wire Sphere</button>
+  </div>
+</div>
+
+<!-- EDITMODE state -->
+<script>
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "variant": "1",
+  "accent": "#c8ff00",
+  "object": "ico"
+}/*EDITMODE-END*/;
+</script>
+
+<script>
+/* ——————————————— CURSOR ——————————————— */
+const cursor=document.getElementById('cursor');
+const cursorDot=document.getElementById('cursorDot');
+let mx=window.innerWidth/2,my=window.innerHeight/2,cx=mx,cy=my;
+window.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursorDot.style.transform=`translate(${mx}px,${my}px)`});
+(function loop(){cx+=(mx-cx)*.15;cy+=(my-cy)*.15;cursor.style.transform=`translate(${cx}px,${cy}px)`;requestAnimationFrame(loop)})();
+document.querySelectorAll('a,button,.div-row,.ev,.stage').forEach(el=>{
+  el.addEventListener('mouseenter',()=>cursor.classList.add('big'));
+  el.addEventListener('mouseleave',()=>cursor.classList.remove('big'));
+});
+
+/* ——————————————— TICKER ——————————————— */
+const tickerData=[
+  {tag:'LIVE',sym:'BTC/USD',val:'108,421',d:'+2.14%',u:1},
+  {sym:'ETH/USD',val:'4,286',d:'+1.08%',u:1},
+  {sym:'SOL/USD',val:'248.12',d:'+3.44%',u:1},
+  {sym:'TVL/CRYPTO',val:'$324.8B',d:'+0.88%',u:1},
+  {sym:'TRANSFORM.IX',val:'2,418',d:'+14.22%',u:1},
+  {sym:'FUND.AUM',val:'$48M',d:'+0.00%',u:0},
+  {sym:'PORTFOLIO',val:'400+',d:'since 2013',u:0},
+  {sym:'FEAR/GREED',val:'74',d:'Greed',u:1},
+  {sym:'M2 GLOBAL',val:'$108T',d:'+0.42%',u:1},
+  {sym:'DXY',val:'103.1',d:'-0.22%',u:0},
+];
+function renderTicker(){
+  const track=document.getElementById('tickerTrack');
+  let html='';
+  for(let i=0;i<2;i++){
+    tickerData.forEach(t=>{
+      html+=`<span class="ticker-item">${t.tag?`<span class="ticker-tag">${t.tag}</span>`:''}${t.sym} <b>${t.val}</b> <span class="${t.u?'up':'dn'}">${t.d}</span></span>`;
+    });
+  }
+  track.innerHTML=html;
+}
+renderTicker();
+/* Live simulated price tick */
+setInterval(()=>{
+  const btcSpans=document.querySelectorAll('.ticker-item b');
+  if(btcSpans[0]){
+    const base=108421;
+    const v=base+Math.round((Math.random()-.5)*200);
+    btcSpans[0].textContent=v.toLocaleString();
+  }
+},1200);
+
+/* ——————————————— NAV SCROLL ——————————————— */
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>{
+  nav.classList.toggle('scrolled',window.scrollY>40);
+});
+
+/* ——————————————— SHUFFLE WORD ——————————————— */
+const words=['today.','tomorrow.','2030.','at issuance.','in sats.'];
+let wi=0;
+const shuffleEl=document.getElementById('shuffleWord');
+setInterval(()=>{
+  wi=(wi+1)%words.length;
+  shuffleEl.style.transition='opacity .25s';
+  shuffleEl.style.opacity=0;
+  setTimeout(()=>{
+    shuffleEl.textContent=words[wi];
+    shuffleEl.style.opacity=1;
+  },260);
+},2600);
+
+/* ——————————————— DIVISIONS DATA ——————————————— */
+const divisions=[
+  {
+    num:'01', name:'Transform Group', role:'Communications / PR',
+    title:'The pioneering <em>blockchain PR agency.</em>',
+    desc:'400+ clients since 2013. We launched Ethereum. We launched Tether. We built the press infrastructure that on-ramped crypto into mainstream media — before mainstream media knew what it was.',
+    stats:[{n:'400+',l:'Clients'},{n:'2013',l:'Founded'},{n:'42',l:'Markets'}],
+    link:'transformgroup.com',
+    orn:'01'
+  },
+  {
+    num:'02', name:'Transform Events', role:'Tokenize ∙ BitAngels ∙ Tiger Mansion',
+    title:'Where <em>allocators & operators</em> convene.',
+    desc:'Three event properties, one network. Tokenize is the flagship conference. BitAngels is the oldest crypto angel network. Tiger Mansion is invite-only deal flow at seven figures.',
+    stats:[{n:'1.2K',l:'Attendees / yr'},{n:'3',l:'Properties'},{n:'30+',l:'Chapters'}],
+    link:'tokenizeconference.com',
+    orn:'02'
+  },
+  {
+    num:'03', name:'Transform Capital', role:'Family office / Venture',
+    title:'The <em>Terpin family office.</em>',
+    desc:'Direct balance-sheet capital into blockchain, AI, and digital asset infrastructure. Long horizon. No LPs. No timelines other than the cycle.',
+    stats:[{n:'100+',l:'Positions'},{n:'$0→$200M',l:'Prior exit'},{n:'1994',l:'Track / start'}],
+    link:'transformcapital.io',
+    orn:'03'
+  },
+  {
+    num:'04', name:'Transform Strategies', role:'Advisory / Tokenomics',
+    title:'Advisory for <em>protocol teams.</em>',
+    desc:'Go-to-market. Tokenomics design. Listing strategy. Ecosystem development. The playbook refined across 400 launches, applied to the next one.',
+    stats:[{n:'45',l:'Active mandates'},{n:'12y',l:'Playbook'},{n:'6',l:'Practice areas'}],
+    link:'transformstrategies.com',
+    orn:'04'
+  },
+  {
+    num:'05', name:'Bitcoin Supercycle Fund', role:'Public BTC fund',
+    title:'A fund built on <em>one thesis.</em>',
+    desc:'Thesis-driven exposure to the Bitcoin macro cycle, ecosystem, and L2 infrastructure. Companion to the book by Michael Terpin. Accredited investors, US & offshore structures.',
+    stats:[{n:'$48M',l:'AUM'},{n:'BTC',l:'Core'},{n:'2025',l:'Launch'}],
+    link:'supercycle.fund',
+    orn:'05'
+  },
+];
+
+function renderDivisions(){
+  const list=document.querySelector('.explorer-list');
+  list.innerHTML=divisions.map((d,i)=>`
+    <div class="div-row${i===0?' active':''}" data-i="${i}">
+      <div class="div-num">${d.num}</div>
+      <div>
+        <div class="div-title">${d.name}</div>
+        <div class="div-role">${d.role}</div>
+      </div>
+      <div class="div-arrow">→</div>
+    </div>
+  `).join('');
+  list.querySelectorAll('.div-row').forEach(r=>{
+    r.addEventListener('mouseenter',()=>selectDiv(+r.dataset.i));
+    r.addEventListener('click',()=>selectDiv(+r.dataset.i));
+  });
+  selectDiv(0);
+}
+function selectDiv(i){
+  const d=divisions[i];
+  document.querySelectorAll('.div-row').forEach((r,j)=>r.classList.toggle('active',j===i));
+  const detail=document.getElementById('explorerDetail');
+  detail.innerHTML=`
+    <div class="det-body">
+      <div class="det-label">Division / ${d.num}</div>
+      <h3 class="det-title">${d.title}</h3>
+      <p class="det-desc">${d.desc}</p>
+      <div class="det-stats">
+        ${d.stats.map(s=>`<div class="s"><div class="n">${s.n}</div><div class="l">${s.l}</div></div>`).join('')}
+      </div>
+      <a href="#" class="det-link">Visit ${d.link} <span>↗</span></a>
+    </div>
+    <div class="det-ornament">${d.orn}</div>
+  `;
+}
+renderDivisions();
+
+/* ——————————————— THREE.JS 3D ——————————————— */
+let threeState={scene:null,renderer:null,camera:null,mesh:null,wire:null,particles:null,rotVx:0,rotVy:0,dragging:false,lastX:0,lastY:0,autoRot:true};
+const stageEl=document.getElementById('stage');
+
+function buildThree(objKind='ico', accentHex='#c8ff00'){
+  const w=stageEl.clientWidth,h=stageEl.clientHeight;
+  if(threeState.renderer){
+    stageEl.removeChild(threeState.renderer.domElement);
+  }
+  const scene=new THREE.Scene();
+  scene.fog=new THREE.Fog(0x060607, 6, 14);
+  const camera=new THREE.PerspectiveCamera(42,w/h,0.1,100);
+  camera.position.set(0,0,5.5);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(w,h);
+  renderer.setClearColor(0x000000,0);
+  stageEl.appendChild(renderer.domElement);
+
+  const accent=new THREE.Color(accentHex);
+
+  /* Core object */
+  let geom;
+  if(objKind==='torus') geom=new THREE.TorusKnotGeometry(1.3,.4,160,20);
+  else if(objKind==='sphere') geom=new THREE.SphereGeometry(1.7,32,32);
+  else geom=new THREE.IcosahedronGeometry(1.8,1);
+
+  const mat=new THREE.MeshBasicMaterial({color:0x0d0d0e,transparent:true,opacity:.95});
+  const mesh=new THREE.Mesh(geom,mat);
+  scene.add(mesh);
+
+  /* Wireframe overlay */
+  const wireGeom=new THREE.WireframeGeometry(geom);
+  const wireMat=new THREE.LineBasicMaterial({color:accent,transparent:true,opacity:.85});
+  const wire=new THREE.LineSegments(wireGeom,wireMat);
+  scene.add(wire);
+
+  /* Edge glow via second scaled wireframe */
+  const glowWire=new THREE.LineSegments(wireGeom,new THREE.LineBasicMaterial({color:accent,transparent:true,opacity:.2}));
+  glowWire.scale.setScalar(1.04);
+  scene.add(glowWire);
+
+  /* Particle field */
+  const pCount=320;
+  const pos=new Float32Array(pCount*3);
+  for(let i=0;i<pCount;i++){
+    const r=3+Math.random()*2.5;
+    const t=Math.random()*Math.PI*2;
+    const p=Math.acos(2*Math.random()-1);
+    pos[i*3]=r*Math.sin(p)*Math.cos(t);
+    pos[i*3+1]=r*Math.sin(p)*Math.sin(t);
+    pos[i*3+2]=r*Math.cos(p);
+  }
+  const pGeom=new THREE.BufferGeometry();
+  pGeom.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const pMat=new THREE.PointsMaterial({color:0xffffff,size:.02,transparent:true,opacity:.5});
+  const particles=new THREE.Points(pGeom,pMat);
+  scene.add(particles);
+
+  /* Orbit ring */
+  const ringGeom=new THREE.RingGeometry(2.6,2.61,128);
+  const ringMat=new THREE.MeshBasicMaterial({color:accent,side:THREE.DoubleSide,transparent:true,opacity:.35});
+  const ring=new THREE.Mesh(ringGeom,ringMat);
+  ring.rotation.x=Math.PI*.45;
+  scene.add(ring);
+
+  threeState={scene,renderer,camera,mesh,wire,glowWire,particles,ring,rotVx:0,rotVy:0,dragging:false,lastX:0,lastY:0,autoRot:true,objKind,accentHex};
+
+  /* Drag interaction */
+  const dom=renderer.domElement;
+  const onDown=e=>{threeState.dragging=true;threeState.autoRot=false;const t=e.touches?e.touches[0]:e;threeState.lastX=t.clientX;threeState.lastY=t.clientY};
+  const onMove=e=>{if(!threeState.dragging)return;const t=e.touches?e.touches[0]:e;const dx=t.clientX-threeState.lastX;const dy=t.clientY-threeState.lastY;threeState.rotVy+=dx*.006;threeState.rotVx+=dy*.006;threeState.lastX=t.clientX;threeState.lastY=t.clientY};
+  const onUp=()=>{threeState.dragging=false;setTimeout(()=>{threeState.autoRot=true},1800)};
+  dom.addEventListener('mousedown',onDown);
+  window.addEventListener('mousemove',onMove);
+  window.addEventListener('mouseup',onUp);
+  dom.addEventListener('touchstart',onDown,{passive:true});
+  window.addEventListener('touchmove',onMove,{passive:true});
+  window.addEventListener('touchend',onUp);
+
+  /* Pointer move → parallax */
+  stageEl.addEventListener('mousemove',e=>{
+    const r=stageEl.getBoundingClientRect();
+    const nx=(e.clientX-r.left)/r.width-.5;
+    const ny=(e.clientY-r.top)/r.height-.5;
+    threeState.targetX=nx*.4;
+    threeState.targetY=ny*.4;
+  });
+}
+buildThree('ico','#c8ff00');
+
+/* Render loop */
+let last=performance.now(),frames=0,fpsLast=performance.now();
+function render(){
+  const s=threeState;
+  if(s.mesh){
+    if(s.autoRot){
+      s.mesh.rotation.y+=0.0035;
+      s.mesh.rotation.x+=0.0015;
+    }
+    s.mesh.rotation.y+=s.rotVy;
+    s.mesh.rotation.x+=s.rotVx;
+    s.wire.rotation.copy(s.mesh.rotation);
+    s.glowWire.rotation.copy(s.mesh.rotation);
+    s.rotVy*=.93;
+    s.rotVx*=.93;
+
+    s.particles.rotation.y+=0.0006;
+    s.ring.rotation.z+=0.002;
+
+    if(s.targetX!=null){
+      s.camera.position.x+=(s.targetX-s.camera.position.x)*.05;
+      s.camera.position.y+=(-s.targetY-s.camera.position.y)*.05;
+      s.camera.lookAt(0,0,0);
+    }
+    s.renderer.render(s.scene,s.camera);
+
+    /* HUD updates */
+    document.getElementById('hudPos').textContent=
+      s.mesh.rotation.x.toFixed(3)+', '+s.mesh.rotation.y.toFixed(3);
+    document.getElementById('hudDelta').textContent=
+      (Math.abs(s.rotVx)+Math.abs(s.rotVy)).toFixed(3);
+  }
+
+  frames++;
+  const now=performance.now();
+  if(now-fpsLast>500){
+    const fps=Math.round(frames*1000/(now-fpsLast));
+    document.getElementById('hudFps').innerHTML='FPS <b>'+fps+'</b>';
+    frames=0;fpsLast=now;
+  }
+  requestAnimationFrame(render);
+}
+render();
+
+window.addEventListener('resize',()=>{
+  const s=threeState;if(!s.renderer)return;
+  const w=stageEl.clientWidth,h=stageEl.clientHeight;
+  s.camera.aspect=w/h;s.camera.updateProjectionMatrix();
+  s.renderer.setSize(w,h);
+});
+
+/* ——————————————— TWEAKS / EDIT MODE ——————————————— */
+function applyVariant(v){
+  document.body.dataset.variant=v;
+  TWEAK_DEFAULTS.variant=v;
+  document.querySelectorAll('[data-var]').forEach(b=>b.classList.toggle('on',b.dataset.var===v));
+}
+function applyAccent(c){
+  document.documentElement.style.setProperty('--acid',c);
+  TWEAK_DEFAULTS.accent=c;
+  /* Rebuild 3D with new color */
+  buildThree(TWEAK_DEFAULTS.object,c);
+  document.querySelectorAll('#swatches .sw').forEach(s=>s.classList.toggle('on',s.dataset.c===c));
+}
+function applyObject(o){
+  TWEAK_DEFAULTS.object=o;
+  buildThree(o,TWEAK_DEFAULTS.accent);
+  document.querySelectorAll('[data-obj]').forEach(b=>b.classList.toggle('on',b.dataset.obj===o));
+  document.getElementById('hudObj').textContent=o.toUpperCase()+'.0'+Math.floor(Math.random()*9+1);
+}
+
+document.querySelectorAll('[data-var]').forEach(b=>b.addEventListener('click',()=>{
+  applyVariant(b.dataset.var);
+  notify({variant:b.dataset.var});
+}));
+document.querySelectorAll('#swatches .sw').forEach(s=>s.addEventListener('click',()=>{
+  applyAccent(s.dataset.c);
+  notify({accent:s.dataset.c});
+}));
+document.querySelectorAll('[data-obj]').forEach(b=>b.addEventListener('click',()=>{
+  applyObject(b.dataset.obj);
+  notify({object:b.dataset.obj});
+}));
+
+function notify(edits){
+  try{window.parent.postMessage({type:'__edit_mode_set_keys',edits},'*')}catch(e){}
+}
+
+/* Edit-mode protocol */
+window.addEventListener('message',e=>{
+  if(!e.data||!e.data.type)return;
+  if(e.data.type==='__activate_edit_mode'){document.getElementById('tweaks').classList.add('show')}
+  if(e.data.type==='__deactivate_edit_mode'){document.getElementById('tweaks').classList.remove('show')}
+});
+try{window.parent.postMessage({type:'__edit_mode_available'},'*')}catch(e){}
+
+/* Apply initial defaults */
+applyVariant(TWEAK_DEFAULTS.variant);
+applyAccent(TWEAK_DEFAULTS.accent);
+applyObject(TWEAK_DEFAULTS.object);
+</script>
+
+</body>
+</html>
